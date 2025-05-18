@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-#
 
-cat user_data/ft_client/test_client/results/output.txt
-ARTIFACT=user_data/ft_client/test_client/results/orgs.json
+iree-compile --iree-input-type=torch --iree-hal-target-backends=llvm-cpu \
+  add_model.pt -o add_module.vmfb
+#iree-run-module --help
 
+cat $ARTIFACT
 curl -s -X POST \
   -H "Authorization: Bearer ${BEARER}" \
   -H "Content-Type: application/json" \
