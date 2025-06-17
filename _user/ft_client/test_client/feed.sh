@@ -41,6 +41,7 @@ echo "Download Timerange: $TD"
 echo "Backtesting Timerange: $TB"
 
 echo -e "\n$hr\nTEST ENVIRONMENT\n$hr"
+cat $CONFIG > user_data/config.json
 printenv
 
 hyperopt() {
@@ -84,7 +85,7 @@ hyperopt() {
       https://api.github.com/repos/$REMOTE_REPO/actions/workflows/matrix.yml/dispatches
  
     echo -e "\n$hr\nID: $id 👉 Running $hyperopt_loss\nSpaces: $spaces | Days: $days | Epochs: $epochs\n$hr"
-    freqtrade hyperopt -c $CONFIG --fee=$FEE --timerange ${start_date}-${end_date} --epochs ${epochs} -j 4 \
+    freqtrade hyperopt --fee=$FEE --timerange ${start_date}-${end_date} --epochs ${epochs} -j 4 \
       --spaces ${spaces} --ignore-missing-spaces --hyperopt-loss ${hyperopt_loss} \
       --enable-protections --analyze-per-epoch  --random-state ${id} \
       --logfile /dev/null > /dev/null 2>&1
@@ -192,20 +193,20 @@ if [[ "$1" == "listing" ]]; then
   freqtrade test-pairlist --help
   #freqtrade test-pairlist --one-column --print-json
 
-  echo -e "\n$hr\nSTRATEGIES\n$hr"
-  freqtrade list-strategies --help
-  freqtrade list-strategies
-  #freqtrade strategy-updater
-
 else
 #elif [[ "${RERUN_RUNNER}" != "true" ]]; then
 
   echo -e "\n$hr\nTEST CCXT\n$hr"
   python user_data/ft_client/test_client/test_client.py
 
+  echo -e "\n$hr\nSTRATEGIES\n$hr"
+  freqtrade list-strategies --help
+  freqtrade list-strategies
+  #freqtrade strategy-updater
+
   echo -e "\n$hr\nTEST DOWNLOAD\n$hr"
   freqtrade download-data --help
-  freqtrade download-data -c $CONFIG --timeframes $TIMEFRAMES --timerange="$TD" --verbose
+  #freqtrade download-data --timeframes $TIMEFRAMES --timerange="$TD" --verbose
 
   echo -e "\n$hr\nLIST DATA\n$hr"
   freqtrade list-data --help
@@ -220,7 +221,7 @@ else
   freqtrade backtesting --help
   cat $STRATEGY > /tmp/store.json
   rm -rf /home/runner/user_data/backtest_results/*
-  freqtrade backtesting -c $CONFIG --fee=$FEE --timerange="$TB" --enable-protections
+  #freqtrade backtesting -c $CONFIG --fee=$FEE --timerange="$TB" --enable-protections
 
   # Scoring breakdown:
   # Winrate: 25 pts
